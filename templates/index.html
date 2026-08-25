@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Recruitment Copilot</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+    <style>
+        /* Analytics Grid Rules */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+            align-items: start;
+            margin-top: 1.5rem;
+        }
+
+        .summary-card-redesign {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 340px;
+        }
+
+        .metric-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #64748b;
+            letter-spacing: 0.05em;
+        }
+
+        .big-number {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .percentage {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0056b3;
+        }
+
+        .card-divider {
+            width: 80%;
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+            margin: 1.5rem 0;
+        }
+
+        .distribution-card-redesign h3 {
+            font-size: 1.2rem;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .tier-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .tier-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            border: 1px solid transparent;
+        }
+
+        .tier-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+        }
+
+        .tier-info p {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .badge-pill {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        /* Tier Specific Badges */
+        .tier-top { background-color: #f0fdf4; border-color: #dcfce7; }
+        .tier-top h4 { color: #15803d; }
+        .badge-top { background-color: #14532d; }
+
+        .tier-good { background-color: #fffbeb; border-color: #fef3c7; }
+        .tier-good h4 { color: #b45309; }
+        .badge-good { background-color: #78350f; }
+
+        .tier-review { background-color: #fef2f2; border-color: #fee2e2; }
+        .tier-review h4 { color: #b91c1c; }
+        .badge-review { background-color: #7f1d1d; }
+
+        #leaderboardFilterSelect:hover { border-color: #94a3b8; }
+        #leaderboardFilterSelect:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Role Badge Styling */
+        .role-indicator {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .role-candidate { background: #dbeafe; color: #1e40af; }
+        .role-recruiter { background: #fef3c7; color: #92400e; }
+        .role-admin { background: #fee2e2; color: #991b1b; }
+
+        @media (max-width: 900px) {
+            .analytics-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">RC Copilot</div>
+            
+            <div style="padding: 0 0 1.2rem 0; border-bottom: 1px solid #334155; margin-bottom: 1rem;">
+                <span id="badgeRole" class="role-indicator role-candidate">Candidate</span>
+                <p id="badgeUserName" style="font-size: 0.85rem; color: #94a3b8; margin: 6px 0 0 0; font-weight: 600; word-break: break-all;">User</p>
+            </div>
+
+            <nav id="sidebarNav">
+                <a href="#" id="nav-upload" class="active">📄 Resume Upload</a>
+                <a href="#" id="nav-candidates">👥 Candidates Directory</a>
+                <a href="#" id="nav-jobs">📋 Job Openings</a>
+                <a href="#" id="nav-interview">🎯 Interview Assistant</a>
+                <a href="#" id="nav-analytics">📈 Analytics</a>
+                <a href="#" id="btnLogout" style="color: #ef4444; margin-top: 2rem;">🚪 Log Out</a>
+            </nav>
+        </aside>
+
+        <!-- Main Workplace -->
+        <main class="main-content">
+            <!-- VIEW 1: RESUME UPLOAD WORKSPACE (CANDIDATES ONLY) -->
+            <div id="uploadView">
+                <header>
+                    <h1 id="uploadViewTitle">Resume Parsing & Candidate Profiling</h1>
+                    <p class="view-subtitle" id="uploadViewSub">Upload your resume to extract skills, calculate your ATS score, and run match tests.</p>
+                </header>
+
+                <div class="grid-layout">
+                    <!-- Dropzone Upload Area -->
+                    <div class="card upload-card">
+                        <h3>Upload Resume Document</h3>
+                        <form id="uploadForm">
+                            <div class="dropzone" id="dropzone">
+                                <p>Drag & drop resumes or click to browse</p>
+                                <input type="file" id="fileInput" name="resume" accept=".pdf,.docx" hidden>
+                                <button type="button" class="btn-primary" onclick="document.getElementById('fileInput').click()">Select File</button>
+                            </div>
+                        </form>
+                        <div id="fileInfo" class="file-info" style="margin-top: 8px; font-size: 0.85rem; color: #64748b;"></div>
+                    </div>
+
+                    <!-- Live Extraction Panel -->
+                    <div class="card profile-card">
+                        <h3>Extracted Profile Data</h3>
+                        <div id="profileData" class="profile-placeholder">
+                            <p>Upload a file to preview parsed metrics instantly.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table View -->
+                <div class="card table-card" style="margin-top: 1.5rem;">
+                    <h3 id="recentTableTitle">My Submission History</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Candidate Name</th>
+                                <th>Email Address</th>
+                                <th>ATS Score</th>
+                                <th>Identified Skills</th>
+                            </tr>
+                        </thead>
+                        <tbody id="candidateTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 2: DATABASE CANDIDATES WORKSPACE (STAFF ONLY) -->
+            <div id="candidatesView" style="display: none;">
+                <header class="view-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h1 style="margin: 0; color: #0f172a; font-size: 1.75rem;">Candidates Performance & Pipeline</h1>
+                        <p class="view-subtitle" style="margin-top: 4px; color: #64748b;">Review ATS metrics, technical scores, communication ratings, and overall hiring scores.</p>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <input type="text" id="candidateSearchInput" placeholder="🔍 Search name, email, or skill..." style="padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; min-width: 240px;">
+                        <select id="candidateStageFilter" style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: white; cursor: pointer;">
+                            <option value="all">All Stages</option>
+                            <option value="Applied">Applied</option>
+                            <option value="Screening">Screening</option>
+                            <option value="Interview">Interview</option>
+                            <option value="Selected">Selected</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                </header>
+
+                <!-- Performance KPI Cards -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                    <div class="card" style="padding: 1rem; text-align: center; border-left: 4px solid #2563eb;">
+                        <span style="font-size: 0.75rem; font-weight: 700; color: #64748b;">TOTAL CANDIDATES</span>
+                        <h2 id="kpi-total-cand" style="margin: 6px 0 0 0; color: #0f172a; font-size: 1.8rem;">0</h2>
+                    </div>
+                    <div class="card" style="padding: 1rem; text-align: center; border-left: 4px solid #10b981;">
+                        <span style="font-size: 0.75rem; font-weight: 700; color: #64748b;">INTERVIEWS RATED</span>
+                        <h2 id="kpi-scored-cand" style="margin: 6px 0 0 0; color: #10b981; font-size: 1.8rem;">0</h2>
+                    </div>
+                    <div class="card" style="padding: 1rem; text-align: center; border-left: 4px solid #f59e0b;">
+                        <span style="font-size: 0.75rem; font-weight: 700; color: #64748b;">AVG HIRING SCORE</span>
+                        <h2 id="kpi-avg-rating" style="margin: 6px 0 0 0; color: #f59e0b; font-size: 1.8rem;">0%</h2>
+                    </div>
+                    <div class="card" style="padding: 1rem; text-align: center; border-left: 4px solid #06b6d4;">
+                        <span style="font-size: 0.75rem; font-weight: 700; color: #64748b;">SHORTLIST READY (≥80%)</span>
+                        <h2 id="kpi-shortlisted" style="margin: 6px 0 0 0; color: #06b6d4; font-size: 1.8rem;">0</h2>
+                    </div>
+                </div>
+
+                <!-- Main Candidates Performance Table -->
+                <div class="card table-card">
+                    <h3>Candidate Performance Records</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Stage</th>
+                                <th>ATS Match</th>
+                                <th>Technical</th>
+                                <th>Communication</th>
+                                <th>Composite Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allCandidatesTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 3: ADD JOBS WORKSPACE -->
+            <div id="jobsView" style="display: none;">
+                <header class="view-header">
+                    <h1 id="jobsHeaderTitle">Manage Job Openings</h1>
+                    <p class="view-subtitle" id="jobsHeaderSubtitle">Create and configure active career opportunities for candidate matching.</p>
+                </header>
+
+                <div class="jobs-workspace" style="display: flex; flex-direction: column; gap: 20px;">
+                    <!-- Job Posting Form Card (Staff Only) -->
+                    <div class="card job-form-card" id="adminJobFormCard">
+                        <div class="card-header">
+                            <h3 id="formActionTitle">Post a New Job</h3>
+                            <span class="required-indicator">* Required fields</span>
+                        </div>
+                        
+                        <form id="jobEntryForm" class="professional-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="jobId">Job ID <span class="asterisk">*</span></label>
+                                    <input type="text" id="jobId" required placeholder="e.g., JOB-2026-01">
+                                </div>
+                                <div class="form-group">
+                                    <label for="jobTitle">Job Title <span class="asterisk">*</span></label>
+                                    <input type="text" id="jobTitle" required placeholder="e.g., Data Scientist">
+                                </div>
+                                <div class="form-group">
+                                    <label for="companyName">Company Name <span class="asterisk">*</span></label>
+                                    <input type="text" id="companyName" required placeholder="e.g., RC Tech Corp">
+                                </div>
+                                <div class="form-group">
+                                    <label for="experience">Experience Required</label>
+                                    <input type="text" id="experience" placeholder="e.g., 2+ years">
+                                </div>
+                                <div class="form-group">
+                                    <label for="location">Location</label>
+                                    <input type="text" id="location" placeholder="e.g., Remote / New York">
+                                </div>
+                                <div class="form-group">
+                                    <label for="salary">Salary Range</label>
+                                    <input type="text" id="salary" placeholder="e.g., $85,000 - $105,000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="lastDate">Last Date for Application</label>
+                                    <input type="date" id="lastDate">
+                                </div>
+                                <div class="form-group">
+                                    <label for="jobSkills">Required Skills <span class="asterisk">*</span> <small>(Comma separated)</small></label>
+                                    <input type="text" id="jobSkills" required placeholder="e.g., Python, SQL, Machine Learning">
+                                </div>
+                            </div>
+                            
+                            <!-- ACTIONS PANEL -->
+                            <div class="form-actions" style="display: flex; gap: 12px; align-items: center; margin-top: 18px; flex-wrap: wrap; justify-content: flex-end;">
+                                <div style="display: flex; flex-direction: column; gap: 4px; min-width: 260px; margin-right: auto;" id="adminKeyContainer">
+                                    <input type="password" id="jobSecretKey" placeholder="Enter Verification Key (If Admin) *" style="padding: 10px 14px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; width: 100%; box-sizing: border-box;">
+                                </div>
+                                <button type="submit" id="btnPublishJob" class="btn-submit-job" style="padding: 11px 24px; font-weight: 600; font-size: 14px; border-radius: 6px; cursor: pointer;">Publish Job Posting</button>
+                                <button type="submit" id="btnUpdateJob" style="display: none; background: #059669; color: white; border: none; padding: 11px 24px; font-weight: 600; font-size: 14px; border-radius: 6px; cursor: pointer;">Update Job Details</button>
+                                <button type="button" id="btnCancelUpdate" style="display: none; background: #64748b; color: white; border: none; padding: 11px 24px; font-weight: 600; font-size: 14px; border-radius: 6px; cursor: pointer;">Cancel Update</button>
+                            </div>
+                        </form>
+                        <div id="statusMessage" class="status-message" style="margin-top: 12px; font-weight: 500;"></div>
+                    </div>
+
+                    <!-- Active Jobs Display List -->
+                    <div class="card table-card">
+                        <h3>Active System Positions</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Job ID</th>
+                                    <th>Title</th>
+                                    <th>Company</th>
+                                    <th>Required Skills</th>
+                                    <th>Profile Match Actions</th>
+                                    <th id="jobAdminColHeader">Management</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activeJobsTableBody">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 4: INTERVIEW ASSISTANT & ATS WORKSPACE -->
+            <div id="interviewView" style="display: none;">
+                <header style="margin-bottom: 1.5rem;">
+                    <h1 id="interviewHeaderTitle" style="margin: 0; color: #0f172a;">Interview Assistance & ATS Integration</h1>
+                    <p class="view-subtitle" id="interviewHeaderSub" style="color: #64748b; margin-top: 4px;">Generate interview questions, simulate interviews, and manage candidate workflows.</p>
+                </header>
+
+                <div class="grid-layout" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <!-- Module 1: Question Generator Panel -->
+                    <div class="card" style="display: flex; flex-direction: column;">
+                        <h3 id="questionGenTitle" style="margin-top: 0; font-size: 1.2rem; color: #0f172a;">❓ Interview Question Generator</h3>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 12px; margin: 1rem 0;">
+                            <div>
+                                <label style="font-size: 0.8rem; font-weight: 600; color: #475569;">Select Job Position <span style="color: #ef4444;">*</span></label>
+                                <select id="genJobSelect" style="width: 100%; padding: 0.55rem; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; margin-top: 4px;">
+                                    <option value="">-- Choose Job Opening --</option>
+                                </select>
+                            </div>
+
+                            <div id="adminCandidateSelectContainer">
+                                <label style="font-size: 0.8rem; font-weight: 600; color: #475569;">Select Candidate Profile <small style="color: #64748b;">(Optional)</small></label>
+                                <select id="genCandidateSelect" style="width: 100%; padding: 0.55rem; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; margin-top: 4px;">
+                                    <option value="normal">👤 Normal (Job Context Only - No Resume)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label style="font-size: 0.8rem; font-weight: 600; color: #475569;">Question Focus Area</label>
+                                <select id="genQuestionType" style="width: 100%; padding: 0.55rem; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; margin-top: 4px;">
+                                    <option value="Technical Skills">Technical Skills</option>
+                                    <option value="Behavioral">Behavioral</option>
+                                    <option value="Situational">Situational</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button id="btnGenerateQuestions" class="btn-primary" style="width: 100%; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; font-weight: 600;">
+                            Generate Role Questions
+                        </button>
+
+                        <div id="questionsContainer" style="display: flex; flex-direction: column; gap: 0.75rem; overflow-y: auto; max-height: 380px;">
+                            <p style="color: #94a3b8; text-align: center; font-style: italic;">Select job position and candidate to populate role-specific questions.</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: AI Simulation & ATS Pipeline -->
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <!-- Module 3: AI Simulator Chat Box -->
+                        <div class="card" id="aiSimulatorCard" style="display: flex; flex-direction: column; height: 380px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <h3 id="simulatorCardTitle" style="margin: 0; font-size: 1.1rem;">🎙️ AI Interview Simulator</h3>
+                                <button id="btnDownloadReport" style="background: #059669; color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
+                                    📄 Performance Report
+                                </button>
+                            </div>
+                            
+                            <div id="chatHistory" style="flex: 1; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                                <div style="background: #ffffff; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0; max-width: 85%; font-size: 0.9rem; line-height: 1.4;">
+                                    Hello! I am your AI Interviewer. Select a job position & candidate below and click "Start Session" to launch a custom mock session.
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 8px; margin-top: 0.75rem; align-items: center;">
+                                <button id="btnVoiceMic" style="background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.6rem; cursor: pointer; font-size: 0.9rem;" title="Speech to Text">🎙️</button>
+                                <input type="text" id="chatInput" placeholder="Type or speak your interview response..." style="flex: 1; padding: 0.6rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.9rem;">
+                                <button id="btnSendChat" class="btn-primary" style="padding: 0.6rem 1.2rem; font-weight: 600;">Send</button>
+                            </div>
+                        </div>
+
+                        <!-- Module 2: ATS Pipeline Status List -->
+                        <div class="card" style="padding: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                                <h4 id="atsCardTitle" style="margin: 0; font-size: 0.95rem; color: #0f172a;">ATS Pipeline Tracker</h4>
+                                <span style="color: #166534; font-size: 0.75rem; font-weight: 700;">● Active</span>
+                            </div>
+                            <div id="atsPipelineList" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 130px; overflow-y: auto;">
+                                <p style="font-size: 0.85rem; color: #64748b; margin: 0;">Loading candidate records...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAILORED CANDIDATE MOCK INTERVIEW LAUNCHER SECTION -->
+                <div class="card" style="margin-top: 1.5rem; background: #ffffff; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem;">
+                        <h3 id="launcherHeaderTitle" style="margin: 0; font-size: 1.15rem; color: #0f172a;">🤖 Tailored Candidate Mock Interview Launcher</h3>
+                        <span style="background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">Interactive AI Session</span>
+                    </div>
+                    <p id="launcherSubtitle" style="margin: 0 0 1rem 0; font-size: 0.85rem; color: #64748b;">Select a job posting and a candidate (or "Normal Mode"). Clicking <strong>"Start Session"</strong> redirects to the AI Interview Simulator and starts the interview questions.</p>
+
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+                        <div style="flex: 1; min-width: 220px;">
+                            <label style="font-size: 0.8rem; font-weight: 600; color: #475569; display: block; margin-bottom: 4px;">Select Job Position <span style="color:#ef4444;">*</span></label>
+                            <select id="assistJobSelect" style="width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.9rem; background-color: #f8fafc; outline: none;">
+                                <option value="">-- Choose Job Opening --</option>
+                            </select>
+                        </div>
+
+                        <div style="flex: 1; min-width: 220px;" id="adminAssistCandidateContainer">
+                            <label style="font-size: 0.8rem; font-weight: 600; color: #475569; display: block; margin-bottom: 4px;">Select Candidate Profile <span style="color:#ef4444;">*</span></label>
+                            <select id="assistCandidateSelect" style="width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.9rem; background-color: #f8fafc; outline: none;">
+                                <option value="normal">👤 Normal (Job Context Only - No Resume)</option>
+                            </select>
+                        </div>
+
+                        <div style="min-width: 140px;">
+                            <button id="btnAssistMe" class="btn-primary" style="width: 100%; padding: 0.65rem 1.25rem; font-weight: 600; font-size: 0.9rem; height: 42px; display: flex; align-items: center; justify-content: center; gap: 6px; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                ⚡ Start Session
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 5: ANALYTICS WORKSPACE -->
+            <div id="analyticsView" style="display: none;">
+                <header>
+                    <h1 style="font-size: 1.75rem; color: #0f172a; margin-bottom: 1.5rem; font-weight: 700;">System Analytics Dashboard</h1>
+                </header>
+                
+                <div class="analytics-grid">
+                    <div class="card summary-card-redesign">
+                        <div class="metric-group">
+                            <span class="metric-label">TOTAL RESUMES PROCESSED</span>
+                            <span id="analytics-total" class="big-number">0</span>
+                        </div>
+                        <hr class="card-divider">
+                        <div class="metric-group">
+                            <span class="metric-label">AVERAGE SYSTEM PERFORMANCE</span>
+                            <span id="analytics-average" class="percentage">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="card distribution-card-redesign">
+                        <h3>ATS Qualification Distribution Tiers</h3>
+                        <div class="tier-list">
+                            <div class="tier-item tier-top">
+                                <div class="tier-info">
+                                    <h4>Top Choices (80 - 100)</h4>
+                                    <p>Highly optimized formatting with distinct alignment matching.</p>
+                                </div>
+                                <span id="dist-top-badge" class="badge-pill badge-top">0 profiles</span>
+                            </div>
+                            <div class="tier-item tier-good">
+                                <div class="tier-info">
+                                    <h4>Good Fits (50 - 79)</h4>
+                                    <p>Strong functional experience but missing secondary keyword indexes.</p>
+                                </div>
+                                <span id="dist-fit-badge" class="badge-pill badge-good">0 profiles</span>
+                            </div>
+                            <div class="tier-item tier-review">
+                                <div class="tier-info">
+                                    <h4>Review Needed (Below 50)</h4>
+                                    <p>Severe structure flaws or sparse keyword representation indices.</p>
+                                </div>
+                                <span id="dist-review-badge" class="badge-pill badge-review">0 profiles</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- SINGLE CANDIDATE SKILL MATCH EVALUATION MODAL -->
+    <div id="evaluationModal" class="modal-backdrop" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="card modal-content" style="background: white; padding: 25px; border-radius: 8px; max-width: 600px; width: 90%; max-height: 85vh; overflow-y: auto; position: relative;">
+            <span class="close-modal" onclick="document.getElementById('evaluationModal').style.display='none'" style="position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; font-weight: bold;">&times;</span>
+            <h2 style="margin-top: 0;">Evaluation Report</h2>
+            <h3 id="eval-job-title" style="color: #2c3e50; margin-bottom: 5px;">Job Position</h3>
+            <p style="margin: 0 0 15px 0; color: #7f8c8d;">Candidate Profile: <strong id="eval-candidate-name">Loading...</strong></p>
+            
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; text-align: center; margin-bottom: 20px;">
+                <span style="font-size: 14px; color: #7f8c8d; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Skill Alignment Score</span>
+                <strong id="eval-score" style="font-size: 32px; color: #2ecc71;">0%</strong>
+            </div>
+
+            <div class="skills-block" style="margin-bottom: 15px;">
+                <h5 style="color: #27ae60; margin: 0 0 8px 0;">🟢 Matching Competencies</h5>
+                <div id="matching-badges" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+            </div>
+
+            <div class="skills-block" style="margin-bottom: 15px;">
+                <h5 style="color: #c0392b; margin: 0 0 8px 0;">🔴 Missing Requirements</h5>
+                <div id="missing-badges" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+            </div>
+
+            <div class="skills-block">
+                <h5 style="color: #2980b9; margin: 0 0 8px 0;">🔵 Additional Candidate Talents</h5>
+                <div id="additional-badges" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALL CANDIDATES LEADERBOARD RANKING MODAL -->
+    <div id="bulkLeaderboardModal" class="modal-backdrop" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="card modal-content" style="background: white; padding: 25px; border-radius: 8px; max-width: 850px; width: 90%; max-height: 85vh; overflow-y: auto; position: relative;">
+            <span class="close-modal" onclick="document.getElementById('bulkLeaderboardModal').style.display='none'" style="position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; font-weight: bold;">&times;</span>
+            
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; gap: 15px; flex-wrap: wrap;">
+                <div>
+                    <h2 style="margin: 0; color: #0f172a; font-size: 1.5rem; font-weight: 700;">Ranked Candidate Leaderboard</h2>
+                    <h3 id="leaderboard-job-title" style="color: #475569; margin: 4px 0 0 0; font-size: 0.95rem; font-weight: 600;">Job Position</h3>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-right: 25px;">
+                    <button id="downloadLeaderboardBtn" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; width: fit-content; transition: background-color 0.2s;">
+                        📥 Download CSV Report
+                    </button>
+
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <label for="leaderboardFilterSelect" style="font-size: 12px; font-weight: 600; color: #64748b; white-space: nowrap;">Filter:</label>
+                        <select id="leaderboardFilterSelect" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 12.5px; font-weight: 600; color: #1e293b; background-color: #f8fafc; outline: none; cursor: pointer; min-width: 200px;">
+                            <option value="all">-- All Candidates --</option>
+                            <option value="highly_recommended">⭐ Highly Recommended (≥80%)</option>
+                            <option value="recommended">👍 Recommended (50-79%)</option>
+                            <option value="not_recommended">⚠️ Not Recommended (&lt;50%)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <p style="margin: 0 0 15px 0; color: #7f8c8d; font-size: 13px;">Showing candidates ordered by match score in descending order.</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Candidate Name</th>
+                        <th>Email</th>
+                        <th>Hiring Score</th>
+                        <th>Matched Skills</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- CANDIDATE INTERVIEW SCORING MODAL -->
+    <div id="scoreModal" class="modal-backdrop" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.6); z-index: 1050; align-items: center; justify-content: center;">
+        <div class="card modal-content" style="background: white; padding: 25px; border-radius: 12px; max-width: 480px; width: 90%; position: relative;">
+            <span onclick="document.getElementById('scoreModal').style.display='none'" style="position: absolute; top: 12px; right: 18px; cursor: pointer; font-size: 24px; font-weight: bold; color: #64748b;">&times;</span>
+            <h3 style="margin: 0 0 6px 0; color: #0f172a;">Interview Score & Evaluation</h3>
+            <p style="font-size: 0.85rem; color: #64748b; margin: 0 0 16px 0;">Evaluating candidate: <strong id="scoreCandidateName" style="color: #0f172a;">Applicant</strong></p>
+
+            <input type="hidden" id="scoreCandidateId">
+
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                    <label style="font-size: 0.8rem; font-weight: 600; color: #475569;">Technical Depth Score (0 - 100)</label>
+                    <input type="number" id="inputTechScore" min="0" max="100" placeholder="e.g., 85" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; margin-top: 4px;">
+                </div>
+
+                <div>
+                    <label style="font-size: 0.8rem; font-weight: 600; color: #475569;">Communication & Articulation (0 - 100)</label>
+                    <input type="number" id="inputCommScore" min="0" max="100" placeholder="e.g., 90" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; margin-top: 4px;">
+                </div>
+
+                <div>
+                    <label style="font-size: 0.8rem; font-weight: 600; color: #475569;">Interviewer Notes & Assessment</label>
+                    <textarea id="inputScoreNotes" placeholder="Enter specific interview highlights, problem-solving feedback..." style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; height: 80px; margin-top: 4px; font-family: inherit; font-size: 0.85rem;"></textarea>
+                </div>
+
+                <button id="btnSubmitCandidateScore" class="btn-primary" style="margin-top: 8px; padding: 10px; font-weight: 600;">Save Performance Evaluation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ATS INTERVIEW SCHEDULING MODAL -->
+    <div id="scheduleModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="card" style="background: white; padding: 20px; border-radius: 8px; max-width: 400px; width: 90%; position: relative;">
+            <span onclick="document.getElementById('scheduleModal').style.display='none'" style="position: absolute; top: 10px; right: 15px; font-size: 20px; cursor: pointer;">&times;</span>
+            <h3 style="margin-top: 0; color: #0f172a;">Schedule Candidate Interview</h3>
+            <input type="hidden" id="scheduleCandidateId">
+            <div style="margin: 12px 0;">
+                <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Interview Date</label>
+                <input type="date" id="scheduleDate" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; margin-top: 4px; box-sizing: border-box;">
+            </div>
+            <div style="margin: 12px 0;">
+                <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Interview Time</label>
+                <input type="time" id="scheduleTime" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; margin-top: 4px; box-sizing: border-box;">
+            </div>
+            <button id="btnConfirmSchedule" class="btn-primary" style="width: 100%; margin-top: 10px; padding: 10px;">Save Schedule</button>
+        </div>
+    </div>
+
+    <!-- ATS CANDIDATE STATUS UPDATE MODAL -->
+    <div id="statusModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="card" style="background: white; padding: 20px; border-radius: 8px; max-width: 400px; width: 90%; position: relative;">
+            <span onclick="document.getElementById('statusModal').style.display='none'" style="position: absolute; top: 10px; right: 15px; font-size: 20px; cursor: pointer;">&times;</span>
+            <h3 style="margin-top: 0; color: #0f172a;">Update Candidate Stage</h3>
+            <input type="hidden" id="statusCandidateId">
+            <div style="margin: 12px 0;">
+                <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Pipeline Status Stage</label>
+                <select id="statusSelect" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; margin-top: 4px; box-sizing: border-box;">
+                    <option value="Applied">Applied</option>
+                    <option value="Screening">Screening</option>
+                    <option value="Interview">Interview</option>
+                    <option value="Selected">Selected</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+            <div style="margin: 12px 0;">
+                <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Recruiter Notes <small>(Optional)</small></label>
+                <textarea id="statusNotes" placeholder="Add feedback or interview remarks..." style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; margin-top: 4px; box-sizing: border-box; height: 70px;"></textarea>
+            </div>
+            <button id="btnSaveStatus" class="btn-primary" style="width: 100%; margin-top: 10px; padding: 10px;">Save Stage Update</button>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT LOGIC -->
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        let currentUser = null;
+        let cachedCandidates = [];
+        let fetchedJobsCache = [];
+        let currentEditJobId = null;
+
+        let currentRankedData = [];
+        let activeFilteredData = [];
+        let currentJobTitle = "Job_Leaderboard";
+        let activeFilter = "all";
+
+        const navUpload = document.getElementById("nav-upload");
+        const navCandidates = document.getElementById("nav-candidates");
+        const navJobs = document.getElementById("nav-jobs");
+        const navInterview = document.getElementById("nav-interview");
+        const navAnalytics = document.getElementById("nav-analytics");
+        
+        const uploadView = document.getElementById("uploadView");
+        const candidatesView = document.getElementById("candidatesView");
+        const jobsView = document.getElementById("jobsView");
+        const interviewView = document.getElementById("interviewView");
+        const analyticsView = document.getElementById("analyticsView");
+        
+        const dbTableBody = document.getElementById("allCandidatesTableBody");
+        const recentTableBody = document.getElementById("candidateTableBody");
+        const activeJobsTableBody = document.getElementById("activeJobsTableBody");
+        const profilePanel = document.getElementById("profileData");
+        
+        const jobEntryForm = document.getElementById("jobEntryForm");
+        const statusMessage = document.getElementById("statusMessage");
+        const btnPublishJob = document.getElementById("btnPublishJob");
+        const btnUpdateJob = document.getElementById("btnUpdateJob");
+        const btnCancelUpdate = document.getElementById("btnCancelUpdate");
+        const formActionTitle = document.getElementById("formActionTitle");
+
+        function getScoreBadgeStyle(score) {
+            const val = score || 0;
+            if (val >= 80) return { bg: '#edfdf4', text: '#166534', border: '#bbf7d0' }; 
+            if (val >= 50) return { bg: '#fffbeb', text: '#92400e', border: '#fef3c7' }; 
+            return { bg: '#fef2f2', text: '#991b1b', border: '#fee2e2' };                
+        }
+
+        function switchView(activeNav, activeView) {
+            [navUpload, navCandidates, navJobs, navInterview, navAnalytics].forEach(nav => {
+                if (nav) nav.classList.remove("active");
+            });
+            [uploadView, candidatesView, jobsView, interviewView, analyticsView].forEach(view => {
+                if (view) view.style.display = "none";
+            });
+
+            if (activeNav) activeNav.classList.add("active");
+            if (activeView) activeView.style.display = "block";
+        }
+
+        // =========================================================================
+        // ROLE WORKSPACE CONFIGURATION
+        // =========================================================================
+        function applyRoleWorkspace(user) {
+            const badgeRole = document.getElementById("badgeRole");
+            const badgeUserName = document.getElementById("badgeUserName");
+            const adminJobFormCard = document.getElementById("adminJobFormCard");
+            const jobAdminColHeader = document.getElementById("jobAdminColHeader");
+            const adminCandidateSelectContainer = document.getElementById("adminCandidateSelectContainer");
+            const adminAssistCandidateContainer = document.getElementById("adminAssistCandidateContainer");
+
+            if (user.role === "candidate") {
+                if (badgeRole) {
+                    badgeRole.className = "role-indicator role-candidate";
+                    badgeRole.innerText = "Candidate";
+                }
+                if (badgeUserName) badgeUserName.innerText = user.name || user.email || "Candidate";
+
+                if (navUpload) navUpload.style.display = "block";
+                if (navCandidates) navCandidates.style.display = "none";
+                if (navAnalytics) navAnalytics.style.display = "none";
+                
+                if (adminJobFormCard) adminJobFormCard.style.display = "none";
+                if (jobAdminColHeader) jobAdminColHeader.style.display = "none";
+                if (adminCandidateSelectContainer) adminCandidateSelectContainer.style.display = "none";
+                if (adminAssistCandidateContainer) adminAssistCandidateContainer.style.display = "none";
+
+                document.getElementById("interviewHeaderTitle").innerText = "Candidate Mock Interview Practice";
+                document.getElementById("interviewHeaderSub").innerText = "Practice role-specific interview questions and simulate technical interviews.";
+                document.getElementById("questionGenTitle").innerText = "❓ Practice Interview Question Generator";
+                document.getElementById("atsCardTitle").innerText = "My Application Status";
+                document.getElementById("launcherHeaderTitle").innerText = "⚡ Launch My AI Mock Interview";
+                document.getElementById("launcherSubtitle").innerText = "Select a position to begin your personalized technical practice session.";
+
+                navUpload?.click();
+            } else {
+                const isAdmin = user.role === "admin";
+                if (badgeRole) {
+                    badgeRole.className = isAdmin ? "role-indicator role-admin" : "role-indicator role-recruiter";
+                    badgeRole.innerText = isAdmin ? "Administrator" : `Recruiter (${user.company || 'Org'})`;
+                }
+                if (badgeUserName) badgeUserName.innerText = user.name || (isAdmin ? "Super Admin" : user.email);
+
+                // Hide Upload from Staff
+                if (navUpload) navUpload.style.display = "none";
+                if (uploadView) uploadView.style.display = "none";
+
+                if (navCandidates) navCandidates.style.display = "block";
+                if (navAnalytics) navAnalytics.style.display = "block";
+                
+                if (adminJobFormCard) adminJobFormCard.style.display = "block";
+                if (jobAdminColHeader) jobAdminColHeader.style.display = "table-cell";
+                if (adminCandidateSelectContainer) adminCandidateSelectContainer.style.display = "block";
+                if (adminAssistCandidateContainer) adminAssistCandidateContainer.style.display = "block";
+
+                // Staff-specific interview headers
+                document.getElementById("interviewHeaderTitle").innerText = "Candidate Screening & Assessment Console";
+                document.getElementById("interviewHeaderSub").innerText = "Generate targeted interview questions, schedule interviews, and evaluate candidate simulations.";
+                document.getElementById("questionGenTitle").innerText = "❓ AI Screening Question Generator";
+                document.getElementById("atsCardTitle").innerText = "Candidate Pipeline Tracker";
+                document.getElementById("launcherHeaderTitle").innerText = "⚡ Launch Candidate Screening Simulation";
+                document.getElementById("launcherSubtitle").innerText = "Select a candidate profile and target opening to assess domain depth and articulation.";
+
+                // Hide admin verification key field for regular recruiters
+                if (!isAdmin && document.getElementById("adminKeyContainer")) {
+                    document.getElementById("adminKeyContainer").style.display = "none";
+                    document.getElementById("jobSecretKey").required = false;
+                }
+
+                navCandidates?.click();
+            }
+        }
+
+        fetch("/api/auth/current-user")
+            .then((res) => res.json())
+            .then((data) => {
+                if (data.authenticated) {
+                    currentUser = data.user;
+                    applyRoleWorkspace(currentUser);
+                } else {
+                    window.location.href = "/";
+                }
+            })
+            .catch(() => window.location.href = "/");
+
+        document.getElementById("btnLogout")?.addEventListener("click", async () => {
+            await fetch("/api/auth/logout", { method: "POST" });
+            window.location.href = "/";
+        });
+
+        // =========================================================================
+        // RESUME UPLOAD INGESTION
+        // =========================================================================
+        const fileInput = document.getElementById("fileInput");
+        if (fileInput) {
+            fileInput.addEventListener("change", function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    document.getElementById("fileInfo").innerText = `Selected: ${file.name}`;
+                    uploadFile(file);
+                }
+            });
+        }
+
+        function uploadFile(file) {
+            const formData = new FormData();
+            formData.append("resume", file);
+            if (profilePanel) profilePanel.innerHTML = "<p>Processing extracted metrics...</p>";
+
+            fetch("/upload", { method: "POST", body: formData })
+                .then((res) => res.json())
+                .then((data) => {
+                    if (!profilePanel) return;
+                    const colors = getScoreBadgeStyle(data.ats_score);
+                    if (currentUser && currentUser.role === "candidate") currentUser.id = data._id;
+
+                    profilePanel.innerHTML = `
+                        <div style="line-height: 1.6;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <h4 style="margin:0;">Extracted Data</h4>
+                                <span style="background: ${colors.bg}; color: ${colors.text}; border: 1px solid ${colors.border}; padding: 4px 12px; border-radius: 20px; font-weight: 800; font-size: 0.85rem;">ATS: ${data.ats_score || 0}%</span>
+                            </div>
+                            <p><strong>Name:</strong> ${data.name || "Unknown"}</p>
+                            <p><strong>Email:</strong> ${data.email || "Not found"}</p>
+                            <p><strong>Experience:</strong> ${data.experience || "N/A"}</p>
+                        </div>
+                    `;
+                    loadCandidatesData(recentTableBody, false);
+                })
+                .catch((err) => {
+                    if (profilePanel) profilePanel.innerHTML = `<p style="color:red;">Error: ${err.message}</p>`;
+                });
+        }
+
+        function populateInterviewDropdowns() {
+            const jobSelects = [document.getElementById("genJobSelect"), document.getElementById("assistJobSelect")];
+            const candidateSelects = [document.getElementById("genCandidateSelect"), document.getElementById("assistCandidateSelect")];
+
+            fetch('/api/jobs')
+                .then(res => res.json())
+                .then(jobs => {
+                    jobSelects.forEach(selectEl => {
+                        if (!selectEl) return;
+                        selectEl.innerHTML = `<option value="">-- Choose Job Opening --</option>`;
+                        jobs.forEach(j => {
+                            selectEl.innerHTML += `<option value="${j.job_id}">${j.job_title} @ ${j.company_name} (${j.job_id})</option>`;
+                        });
+                    });
+                });
+
+            fetch('/candidates')
+                .then(res => res.json())
+                .then(candidates => {
+                    cachedCandidates = candidates || [];
+                    candidateSelects.forEach(selectEl => {
+                        if (!selectEl) return;
+                        selectEl.innerHTML = `<option value="normal">👤 Normal (Job Context Only - No Resume)</option>`;
+                        candidates.forEach(cand => {
+                            selectEl.innerHTML += `<option value="${cand._id}">${cand.name || 'Unknown Candidate'} (${cand.email || 'No email'})</option>`;
+                        });
+                    });
+                });
+        }
+
+        navUpload?.addEventListener("click", (e) => { e.preventDefault(); switchView(navUpload, uploadView); loadCandidatesData(recentTableBody, false); });
+        navCandidates?.addEventListener("click", (e) => { e.preventDefault(); switchView(navCandidates, candidatesView); loadCandidatesData(dbTableBody, true); });
+        navAnalytics?.addEventListener("click", (e) => { e.preventDefault(); switchView(navAnalytics, analyticsView); loadAnalyticsData(); });
+        navInterview?.addEventListener("click", (e) => { 
+            e.preventDefault(); 
+            switchView(navInterview, interviewView); 
+            populateInterviewDropdowns();
+            loadAtsPipeline(); 
+        });
+
+        navJobs?.addEventListener("click", (e) => {
+            e.preventDefault();
+            switchView(navJobs, jobsView);
+            resetJobFormState();
+            
+            fetch('/candidates')
+                .then(res => res.json())
+                .then(candidates => {
+                    cachedCandidates = candidates;
+                    loadJobsData();
+                })
+                .catch(() => loadJobsData());
+        });
+
+        function loadAnalyticsData() {
+            fetch('/api/analytics')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("analytics-total").innerText = data.total_resumes;
+                    document.getElementById("analytics-average").innerText = `${data.average_ats}%`;
+
+                    document.getElementById("dist-top-badge").innerText = `${data.score_distribution.top_choice} profiles`;
+                    document.getElementById("dist-fit-badge").innerText = `${data.score_distribution.good_fit} profiles`;
+                    document.getElementById("dist-review-badge").innerText = `${data.score_distribution.review_needed} profiles`;
+                });
+        }
+
+        // =========================================================================
+        // CANDIDATES DIRECTORY & PERFORMANCE DASHBOARD
+        // =========================================================================
+        function updatePerformanceKPIs(candidates) {
+            if (!candidates) return;
+            const total = candidates.length;
+            const scoredList = candidates.filter(c => c.technical_score !== undefined || c.interview_score !== undefined);
+            const scoredCount = scoredList.length;
+
+            let avgScore = 0;
+            if (scoredCount > 0) {
+                const sum = scoredList.reduce((acc, c) => acc + (c.hiring_score || c.ats_score || 0), 0);
+                avgScore = Math.round(sum / scoredCount);
+            }
+
+            const shortlisted = candidates.filter(c => (c.hiring_score || c.ats_score || 0) >= 80).length;
+
+            const elTotal = document.getElementById("kpi-total-cand");
+            const elScored = document.getElementById("kpi-scored-cand");
+            const elAvg = document.getElementById("kpi-avg-rating");
+            const elShort = document.getElementById("kpi-shortlisted");
+
+            if (elTotal) elTotal.innerText = total;
+            if (elScored) elScored.innerText = scoredCount;
+            if (elAvg) elAvg.innerText = `${avgScore}%`;
+            if (elShort) elShort.innerText = shortlisted;
+        }
+
+        function renderCandidatesDirectory(data) {
+            if (!dbTableBody) return;
+            dbTableBody.innerHTML = "";
+
+            if (!data || data.length === 0) {
+                dbTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">No candidate records found matching criteria.</td></tr>`;
+                return;
+            }
+
+            const isAdmin = currentUser && currentUser.role === "admin";
+
+            data.forEach((cand) => {
+                const row = document.createElement("tr");
+                const atsBadge = getScoreBadgeStyle(cand.ats_score || 0);
+                const compositeVal = cand.hiring_score !== undefined ? cand.hiring_score : (cand.ats_score || 0);
+                const compBadge = getScoreBadgeStyle(compositeVal);
+
+                const techVal = cand.technical_score !== undefined ? `${cand.technical_score}%` : `<span style="color:#94a3b8; font-size:12px;">Pending</span>`;
+                const commVal = cand.communication_score !== undefined ? `${cand.communication_score}%` : `<span style="color:#94a3b8; font-size:12px;">Pending</span>`;
+                const status = cand.status || "Applied";
+
+                const adminDeleteBtn = isAdmin
+                    ? `<button onclick="deleteCandidateRecord('${cand._id}', '${cand.name}')" style="background:#fee2e2; color:#991b1b; border:none; padding:5px 8px; border-radius:4px; font-size:11px; cursor:pointer;" title="Delete Record">🗑️</button>`
+                    : "";
+
+                row.innerHTML = `
+                    <td>
+                        <strong>${cand.name || "Unknown"}</strong>
+                        <small style="display:block; color:#64748b; font-size:11px;">${cand.email || "No email"}</small>
+                    </td>
+                    <td>
+                        <span onclick="openStatusModal('${cand._id}', '${status}')" style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid #bae6fd;">
+                            ${status}
+                        </span>
+                    </td>
+                    <td>
+                        <span style="background: ${atsBadge.bg}; color: ${atsBadge.text}; padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 11px;">
+                            ${cand.ats_score || 0}%
+                        </span>
+                    </td>
+                    <td><strong style="color: #334155;">${techVal}</strong></td>
+                    <td><strong style="color: #334155;">${commVal}</strong></td>
+                    <td>
+                        <span style="background: ${compBadge.bg}; color: ${compBadge.text}; border: 1px solid ${compBadge.border}; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 12px;">
+                            ${compositeVal}%
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 6px; align-items: center;">
+                            <button onclick="openScoreModal('${cand._id}', '${cand.name}', ${cand.technical_score || 0}, ${cand.communication_score || 0}, '${cand.recruiter_notes || ''}')" style="background: #2563eb; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer;">
+                                Rate
+                            </button>
+                            ${adminDeleteBtn}
+                        </div>
+                    </td>
+                `;
+                dbTableBody.appendChild(row);
+            });
+        }
+
+        function filterCandidatesView() {
+            const kw = document.getElementById("candidateSearchInput")?.value.toLowerCase().trim() || "";
+            const stage = document.getElementById("candidateStageFilter")?.value || "all";
+
+            const filtered = cachedCandidates.filter((cand) => {
+                const matchesName = (cand.name || "").toLowerCase().includes(kw);
+                const matchesEmail = (cand.email || "").toLowerCase().includes(kw);
+                const matchesSkill = Array.isArray(cand.skills) && cand.skills.some((s) => s.toLowerCase().includes(kw));
+                const matchesText = matchesName || matchesEmail || matchesSkill;
+
+                const matchesStage = stage === "all" || (cand.status || "Applied") === stage;
+                return matchesText && matchesStage;
+            });
+
+            renderCandidatesDirectory(filtered);
+        }
+
+        document.getElementById("candidateSearchInput")?.addEventListener("input", filterCandidatesView);
+        document.getElementById("candidateStageFilter")?.addEventListener("change", filterCandidatesView);
+
+        function loadCandidatesData(targetTable, isFullView = false) {
+            if (!targetTable) return;
+            targetTable.innerHTML = `<tr><td colspan="${isFullView ? 7 : 4}" style="text-align:center;">Querying database records...</td></tr>`;
+            
+            fetch('/candidates')
+                .then(response => response.json())
+                .then(data => {
+                    cachedCandidates = data || [];
+                    if (cachedCandidates.length === 0) {
+                        targetTable.innerHTML = `<tr><td colspan="${isFullView ? 7 : 4}" style="text-align:center;">No candidate records found.</td></tr>`;
+                        return;
+                    }
+
+                    if (isFullView) {
+                        renderCandidatesDirectory(cachedCandidates);
+                        updatePerformanceKPIs(cachedCandidates);
+                    } else {
+                        targetTable.innerHTML = "";
+                        cachedCandidates.slice(0, 5).forEach((candidate) => {
+                            const tr = document.createElement("tr");
+                            const colors = getScoreBadgeStyle(candidate.ats_score);
+                            const skillsBadges = Array.isArray(candidate.skills) ? candidate.skills.join(", ") : "None";
+
+                            tr.innerHTML = `
+                                <td><strong>${candidate.name || "Unknown"}</strong></td>
+                                <td>${candidate.email || "Not found"}</td>
+                                <td><span style="background: ${colors.bg}; color: ${colors.text}; padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 12px;">${candidate.ats_score || 0}%</span></td>
+                                <td>${skillsBadges}</td>
+                            `;
+                            targetTable.appendChild(tr);
+                        });
+                    }
+                })
+                .catch((err) => {
+                    targetTable.innerHTML = `<tr><td colspan="${isFullView ? 7 : 4}" style="text-align:center; color:#ef4444;">Failed to retrieve candidates: ${err.message}</td></tr>`;
+                });
+        }
+
+        // =========================================================================
+        // CANDIDATE INTERVIEW SCORING MODAL
+        // =========================================================================
+        window.openScoreModal = function(id, name, techScore, commScore, notes) {
+            const modal = document.getElementById("scoreModal");
+            if (!modal) return;
+            document.getElementById("scoreCandidateId").value = id;
+            document.getElementById("scoreCandidateName").innerText = name || "Applicant";
+            document.getElementById("inputTechScore").value = techScore || "";
+            document.getElementById("inputCommScore").value = commScore || "";
+            document.getElementById("inputScoreNotes").value = notes || "";
+            modal.style.display = "flex";
+        };
+
+        document.getElementById("btnSubmitCandidateScore")?.addEventListener("click", () => {
+            const id = document.getElementById("scoreCandidateId").value;
+            const tech = parseInt(document.getElementById("inputTechScore").value) || 0;
+            const comm = parseInt(document.getElementById("inputCommScore").value) || 0;
+            const notes = document.getElementById("inputScoreNotes").value;
+
+            fetch(`/api/candidates/${id}/interview-score`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    technical_score: tech,
+                    communication_score: comm,
+                    notes: notes
+                })
+            })
+            .then(res => res.json())
+            .then(res => {
+                alert(res.message || "Score submitted successfully!");
+                document.getElementById("scoreModal").style.display = "none";
+                loadCandidatesData(dbTableBody, true);
+            })
+            .catch(err => alert(`Error saving score: ${err.message}`));
+        });
+
+        window.deleteCandidateRecord = function(id, name) {
+            if (!confirm(`Are you sure you want to permanently delete candidate profile '${name}'?`)) return;
+
+            fetch(`/api/candidates/${id}`, { method: "DELETE" })
+                .then(res => res.json())
+                .then(res => {
+                    alert(res.message || "Candidate deleted.");
+                    loadCandidatesData(dbTableBody, true);
+                })
+                .catch(err => alert(`Deletion error: ${err.message}`));
+        };
+
+        // =========================================================================
+        // JOB MANAGEMENT
+        // =========================================================================
+        function loadJobsData() {
+            if (!activeJobsTableBody) return;
+            activeJobsTableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Loading active vacancies...</td></tr>`;
+            fetch('/api/jobs')
+                .then(res => res.json())
+                .then(jobs => {
+                    activeJobsTableBody.innerHTML = "";
+                    fetchedJobsCache = jobs;
+
+                    if(jobs.length === 0) {
+                        activeJobsTableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No active openings configured.</td></tr>`;
+                        return;
+                    }
+
+                    const isStaff = currentUser && (currentUser.role === "recruiter" || currentUser.role === "admin");
+
+                    jobs.forEach(job => {
+                        const tr = document.createElement("tr");
+                        const skillsDisplay = Array.isArray(job.skills) ? job.skills.join(", ") : "None";
+                        
+                        let matchActionControls = "";
+                        if (isStaff) {
+                            let dropdownOptions = `<option value="">-- Choose Candidate --</option>`;
+                            cachedCandidates.forEach(cand => {
+                                dropdownOptions += `<option value="${cand._id}">${cand.name}</option>`;
+                            });
+                            matchActionControls = `
+                                <div style="display: flex; gap: 5px; align-items: center;">
+                                    <select class="candidate-select" data-job-id="${job.job_id}" style="padding: 4px 8px; border-radius: 4px; border: 1px solid #ccc; font-size: 13px;">
+                                        ${dropdownOptions}
+                                    </select>
+                                    <button class="btn-primary evaluate-btn" style="padding: 4px 10px; font-size: 12px; cursor: pointer;">Evaluate</button>
+                                    <button class="rank-all-btn" data-job-id="${job.job_id}" style="background: #10b981; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600;">Rank All</button>
+                                </div>
+                            `;
+                        } else {
+                            matchActionControls = `<button class="btn-primary candidate-check-fit-btn" data-job-id="${job.job_id}" style="padding: 4px 12px; font-size: 12px; cursor: pointer;">Check My Fit</button>`;
+                        }
+
+                        const adminActionButtons = isStaff ? `
+                            <td>
+                                <div style="display: flex; gap: 6px;">
+                                    <button class="edit-job-btn" data-job-id="${job.job_id}" style="background: #e2e8f0; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; color: #334155;">Modify</button>
+                                    <button class="delete-job-btn" data-job-id="${job.job_id}" style="background: #fee2e2; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; color: #991b1b; font-weight: 500;">Remove</button>
+                                </div>
+                            </td>
+                        ` : "";
+
+                        tr.innerHTML = `
+                            <td><code>${job.job_id}</code></td>
+                            <td><strong>${job.job_title}</strong></td>
+                            <td>${job.company_name}</td>
+                            <td style="font-size: 13px; text-transform: capitalize;">${skillsDisplay}</td>
+                            <td>${matchActionControls}</td>
+                            ${adminActionButtons}
+                        `;
+                        activeJobsTableBody.appendChild(tr);
+                    });
+
+                    document.querySelectorAll(".evaluate-btn").forEach(btn => {
+                        btn.addEventListener("click", (e) => {
+                            const container = e.target.parentElement;
+                            const selectEl = container.querySelector(".candidate-select");
+                            if(!selectEl.value) { alert("Please choose a candidate first."); return; }
+                            triggerSkillComparison(selectEl.value, selectEl.getAttribute("data-job-id"));
+                        });
+                    });
+
+                    document.querySelectorAll(".candidate-check-fit-btn").forEach((btn) => {
+                        btn.addEventListener("click", (e) => {
+                            const jobId = e.target.getAttribute("data-job-id");
+                            const candId = (currentUser && currentUser.id) || (cachedCandidates[0] && cachedCandidates[0]._id);
+                            if (candId) triggerSkillComparison(candId, jobId);
+                            else alert("Please upload your resume in the Resume Upload tab first.");
+                        });
+                    });
+
+                    document.querySelectorAll(".rank-all-btn").forEach(btn => {
+                        btn.addEventListener("click", (e) => {
+                            triggerBulkRanking(e.target.getAttribute("data-job-id"));
+                        });
+                    });
+
+                    document.querySelectorAll(".edit-job-btn").forEach(btn => {
+                        btn.addEventListener("click", (e) => {
+                            const targetJob = fetchedJobsCache.find(j => j.job_id === e.target.getAttribute("data-job-id"));
+                            if (targetJob) enableJobUpdateMode(targetJob);
+                        });
+                    });
+
+                    document.querySelectorAll(".delete-job-btn").forEach(btn => {
+                        btn.addEventListener("click", (e) => {
+                            triggerJobDeletion(e.target.getAttribute("data-job-id"));
+                        });
+                    });
+                })
+                .catch(() => {
+                    activeJobsTableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#ef4444;">Failed to pull positions.</td></tr>`;
+                });
+        }
+
+        function triggerBulkRanking(jobId) {
+            const modal = document.getElementById("bulkLeaderboardModal");
+            const tbody = document.getElementById("leaderboardTableBody");
+            const filterSelect = document.getElementById("leaderboardFilterSelect");
+            if (!modal || !tbody) return;
+
+            modal.style.display = "flex";
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Evaluating and ranking all candidates...</td></tr>`;
+
+            activeFilter = "all";
+            if (filterSelect) filterSelect.value = "all";
+
+            fetch(`/api/jobs/${jobId}/candidates/rank`)
+                .then(res => res.json())
+                .then(data => {
+                    currentRankedData = data.candidates || [];
+                    activeFilteredData = [...currentRankedData];
+                    currentJobTitle = `${data.job_title || 'Job'}_${data.company_name || 'Rankings'}`.replace(/[^a-z0-9]/gi, '_');
+
+                    document.getElementById("leaderboard-job-title").innerText = `${data.job_title} @ ${data.company_name} (${data.total_candidates} Candidates Total)`;
+
+                    renderFilteredLeaderboard();
+                })
+                .catch(err => {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:red;">Failed to evaluate candidate rankings.</td></tr>`;
+                });
+        }
+
+        function renderFilteredLeaderboard() {
+            const tbody = document.getElementById("leaderboardTableBody");
+            if (!tbody) return;
+            tbody.innerHTML = "";
+
+            activeFilteredData = currentRankedData.filter(cand => {
+                const score = cand.hiring_score || 0;
+                if (activeFilter === "highly_recommended") return score >= 80;
+                if (activeFilter === "recommended") return score >= 50 && score < 80;
+                if (activeFilter === "not_recommended") return score < 50;
+                return true;
+            });
+
+            if (activeFilteredData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b;">No candidates match this filter tier.</td></tr>`;
+                return;
+            }
+
+            activeFilteredData.forEach((cand, index) => {
+                const tr = document.createElement("tr");
+                const colors = getScoreBadgeStyle(cand.hiring_score);
+
+                const matchedSkillsTags = cand.matching_skills && cand.matching_skills.length > 0
+                    ? cand.matching_skills.map(s => `<span class="skill-tag" style="background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-size: 11px;">${s}</span>`).join(" ")
+                    : '<em style="color:#94a3b8;">None</em>';
+
+                tr.innerHTML = `
+                    <td><strong>#${index + 1}</strong></td>
+                    <td><strong>${cand.candidate_name}</strong></td>
+                    <td>${cand.email}</td>
+                    <td>
+                        <span style="background: ${colors.bg}; color: ${colors.text}; border: 1px solid ${colors.border}; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 12px; display: inline-block;">
+                            ${cand.hiring_score}%
+                        </span>
+                    </td>
+                    <td>${matchedSkillsTags}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        const filterSelectEl = document.getElementById("leaderboardFilterSelect");
+        if (filterSelectEl) {
+            filterSelectEl.addEventListener("change", (e) => {
+                activeFilter = e.target.value;
+                renderFilteredLeaderboard();
+            });
+        }
+
+        const downloadBtn = document.getElementById("downloadLeaderboardBtn");
+        if (downloadBtn) {
+            downloadBtn.addEventListener("click", () => {
+                if (!activeFilteredData || activeFilteredData.length === 0) {
+                    alert("No candidate data available in current view to export.");
+                    return;
+                }
+
+                let csvContent = "data:text/csv;charset=utf-8,";
+                csvContent += "Rank,Candidate Name,Email,Hiring Score (%),Skill Match (%),Base ATS Score (%),Matched Skills,Missing Skills\n";
+
+                activeFilteredData.forEach((cand, index) => {
+                    const rank = index + 1;
+                    const name = `"${cand.candidate_name.replace(/"/g, '""')}"`;
+                    const email = `"${cand.email.replace(/"/g, '""')}"`;
+                    csvContent += `${rank},${name},${email},${cand.hiring_score},${cand.skill_match_percentage},${cand.base_ats_score},"${(cand.matching_skills || []).join(', ')}","${(cand.missing_skills || []).join(', ')}"\n`;
+                });
+
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", `${currentJobTitle}_${activeFilter}_Candidates.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+        }
+
+        function triggerJobDeletion(jobId) {
+            let payload = {};
+            if (currentUser && currentUser.role === "admin") {
+                const secretKey = prompt(`Are you sure you want to clear position ${jobId}?\nPlease enter Admin Key to proceed:`);
+                if (secretKey === null) return;
+                if (secretKey.trim() === "") { alert("Admin Key is mandatory."); return; }
+                payload = { secret_key: secretKey };
+            } else {
+                if (!confirm(`Are you sure you want to delete position ${jobId}?`)) return;
+            }
+
+            fetch(`/api/jobs/${jobId}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(async res => {
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Deletion failed.");
+                alert(`Job target ${jobId} successfully removed.`);
+                loadJobsData();
+            })
+            .catch(err => alert(`Deletion Aborted: ${err.message}`));
+        }
+
+        function enableJobUpdateMode(job) {
+            currentEditJobId = job.job_id;
+            document.getElementById("jobId").value = job.job_id;
+            document.getElementById("jobId").disabled = true;
+            document.getElementById("jobTitle").value = job.job_title;
+            document.getElementById("companyName").value = job.company_name;
+            document.getElementById("experience").value = job.experience || "";
+            document.getElementById("location").value = job.location || "";
+            document.getElementById("salary").value = job.salary || "";
+            document.getElementById("lastDate").value = job.last_date || "";
+            document.getElementById("jobSkills").value = Array.isArray(job.skills) ? job.skills.join(", ") : "";
+            
+            formActionTitle.innerText = `Modify Job Details: ${job.job_id}`;
+            btnPublishJob.style.display = "none";
+            btnUpdateJob.style.display = "inline-block";
+            btnCancelUpdate.style.display = "inline-block";
+            
+            document.querySelector(".job-form-card").scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetJobFormState() {
+            currentEditJobId = null;
+            document.getElementById("jobId").disabled = false;
+            formActionTitle.innerText = "Post a New Job";
+            btnPublishJob.style.display = "inline-block";
+            btnUpdateJob.style.display = "none";
+            btnCancelUpdate.style.display = "none";
+            jobEntryForm.reset();
+            const jobSecretKey = document.getElementById("jobSecretKey");
+            if (jobSecretKey) jobSecretKey.value = "";
+        }
+
+        btnCancelUpdate?.addEventListener("click", resetJobFormState);
+
+        jobEntryForm?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const rawSkills = document.getElementById("jobSkills").value;
+            const cleanSkillsList = rawSkills.split(",").map(s => s.trim()).filter(s => s.length > 0);
+            
+            const jobPayload = {
+                job_id: document.getElementById("jobId").value.trim(),
+                job_title: document.getElementById("jobTitle").value.trim(),
+                company_name: document.getElementById("companyName").value.trim(),
+                experience: document.getElementById("experience").value.trim() || "Not specified",
+                location: document.getElementById("location").value.trim() || "Remote",
+                salary: document.getElementById("salary").value.trim() || "Not specified",
+                last_date: document.getElementById("lastDate").value || null,
+                skills: cleanSkillsList
+            };
+
+            const jobSecretKey = document.getElementById("jobSecretKey");
+            if (jobSecretKey && jobSecretKey.value) {
+                jobPayload.secret_key = jobSecretKey.value;
+            }
+
+            const targetUrl = currentEditJobId ? `/api/jobs/${currentEditJobId}` : '/api/jobs';
+            const requestMethod = currentEditJobId ? 'PUT' : 'POST';
+
+            statusMessage.style.color = "#2563eb";
+            statusMessage.innerText = "Processing records update...";
+
+            fetch(targetUrl, {
+                method: requestMethod,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(jobPayload)
+            })
+            .then(async res => {
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Error processing form data.");
+                
+                statusMessage.style.color = "#166534";
+                statusMessage.innerText = currentEditJobId ? "Job updates committed successfully!" : "Job entry published successfully!";
+                resetJobFormState();
+                loadJobsData();
+            })
+            .catch(err => {
+                statusMessage.style.color = "#ef4444";
+                statusMessage.innerText = err.message;
+            });
+        });
+
+        function triggerSkillComparison(candidateId, jobId) {
+            const modal = document.getElementById("evaluationModal");
+            modal.style.display = "flex";
+            
+            document.getElementById("eval-candidate-name").innerText = "Analyzing matrices...";
+            document.getElementById("eval-job-title").innerText = "";
+            document.getElementById("eval-score").innerText = "--";
+            document.getElementById("matching-badges").innerHTML = "";
+            document.getElementById("missing-badges").innerHTML = "";
+            document.getElementById("additional-badges").innerHTML = "";
+
+            fetch(`/api/compare/${candidateId}/${jobId}`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("eval-candidate-name").innerText = data.candidate_name;
+                    document.getElementById("eval-job-title").innerText = `${data.job_title} @ ${data.company_name}`;
+                    document.getElementById("eval-score").innerText = data.alignment_percentage;
+
+                    renderSkillBadges(data.matching_skills, "matching-badges", "#10b981");
+                    renderSkillBadges(data.missing_skills, "missing-badges", "#ef4444");
+                    renderSkillBadges(data.additional_skills, "additional-badges", "#3b82f6");
+                })
+                .catch(err => {
+                    alert("Failed to compile candidate qualification match engine matrix.");
+                    modal.style.display = "none";
+                });
+        }
+
+        function renderSkillBadges(skillsArray, elementId, hexColor) {
+            const container = document.getElementById(elementId);
+            if (!container) return;
+            if(skillsArray.length === 0) {
+                container.innerHTML = `<span style="font-size: 13px; color:#94a3b8; font-style: italic;">None identified</span>`;
+                return;
+            }
+            skillsArray.forEach(skill => {
+                const span = document.createElement("span");
+                span.style.cssText = `background: ${hexColor}; color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; text-transform: capitalize; font-weight: 500;`;
+                span.innerText = skill;
+                container.appendChild(span);
+            });
+        }
+
+        document.getElementById("btnGenerateQuestions")?.addEventListener("click", () => {
+            const jobSelect = document.getElementById("genJobSelect");
+            const jobId = jobSelect?.value || null;
+            const selectedJobTitle = jobSelect?.options[jobSelect.selectedIndex]?.text || "Software Engineer";
+            const questionType = document.getElementById("genQuestionType").value;
+            
+            let candidateId = (currentUser && currentUser.role === "candidate")
+                ? (currentUser.id || null)
+                : (document.getElementById("genCandidateSelect")?.value || null);
+
+            const container = document.getElementById("questionsContainer");
+
+            if (!jobId) {
+                alert("Please select a target Job Position first.");
+                return;
+            }
+
+            container.innerHTML = "<p style='color: #2563eb; text-align: center;'>Reading profile & job requirements to generate tailored AI questions...</p>";
+
+            fetch('/api/generate-questions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    job_id: jobId,
+                    job_title: selectedJobTitle, 
+                    question_type: questionType,
+                    candidate_id: candidateId
+                })
+            })
+            .then(async res => {
+                const isJson = res.headers.get('content-type')?.includes('application/json');
+                const data = isJson ? await res.json() : null;
+                if (!res.ok) throw new Error((data && data.error) ? data.error : `Server error (${res.status})`);
+                return data;
+            })
+            .then(data => {
+                container.innerHTML = "";
+                if (!data.questions || data.questions.length === 0) {
+                    container.innerHTML = "<p style='color: red;'>No questions received from AI Engine.</p>";
+                    return;
+                }
+                data.questions.forEach((q, idx) => {
+                    container.innerHTML += `
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem;">
+                            <p style="margin: 0 0 6px 0; font-weight: 600; color: #1e293b; font-size: 0.9rem;"><strong>${idx + 1}.</strong> ${q.question}</p>
+                            <small style="color: #64748b; font-weight: 500;">Category: ${q.category} • Level: ${q.difficulty} • ${q.expected_duration}</small>
+                        </div>
+                    `;
+                });
+            })
+            .catch(err => {
+                container.innerHTML = `<p style='color: red;'>Failed to generate interview questions: ${err.message}</p>`;
+            });
+        });
+
+        document.getElementById("btnSendChat")?.addEventListener("click", sendChatMessage);
+        document.getElementById("chatInput")?.addEventListener("keypress", (e) => {
+            if (e.key === 'Enter') sendChatMessage();
+        });
+
+        function sendChatMessage() {
+            const input = document.getElementById("chatInput");
+            const history = document.getElementById("chatHistory");
+            const message = input.value.trim();
+            if (!message) return;
+
+            history.innerHTML += `<div style="background: #007bff; color: white; padding: 8px 12px; border-radius: 8px; align-self: flex-end; max-width: 85%; margin-left: auto; font-size: 0.9rem;">${message}</div>`;
+            input.value = "";
+            history.scrollTop = history.scrollHeight;
+
+            fetch('/api/interview/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: message })
+            })
+            .then(res => res.json())
+            .then(data => {
+                history.innerHTML += `<div style="background: #ffffff; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0; max-width: 85%; font-size: 0.9rem; line-height: 1.4;">${data.reply}</div>`;
+                history.scrollTop = history.scrollHeight;
+            })
+            .catch(err => {
+                history.innerHTML += `<div style="color: red; font-size: 0.85rem;">Failed to retrieve AI response.</div>`;
+            });
+        }
+
+        const btnVoiceMic = document.getElementById("btnVoiceMic");
+        if (btnVoiceMic) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                const recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+
+                recognition.onstart = () => { btnVoiceMic.style.background = "#ef4444"; };
+                recognition.onend = () => { btnVoiceMic.style.background = "#e2e8f0"; };
+                recognition.onresult = (e) => {
+                    document.getElementById("chatInput").value = e.results[0][0].transcript;
+                };
+
+                btnVoiceMic.addEventListener("click", () => recognition.start());
+            } else {
+                btnVoiceMic.style.display = "none";
+            }
+        }
+
+        document.getElementById("btnDownloadReport")?.addEventListener("click", () => {
+            const historyText = document.getElementById("chatHistory").innerText;
+            
+            fetch('/api/interview/report', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ history: historyText })
+            })
+            .then(res => res.json())
+            .then(data => {
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: "text/plain" });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = "Candidate_Interview_Evaluation.txt";
+                link.click();
+                URL.revokeObjectURL(link.href);
+            })
+            .catch(err => {
+                alert("Failed to compile candidate evaluation report.");
+            });
+        });
+
+        function loadAtsPipeline() {
+            const atsList = document.getElementById("atsPipelineList");
+            if (!atsList) return;
+
+            fetch('/candidates')
+                .then(res => res.json())
+                .then(candidates => {
+                    atsList.innerHTML = "";
+                    if (candidates.length === 0) {
+                        atsList.innerHTML = `<p style="font-size: 0.85rem; color: #64748b;">No candidate pipeline data.</p>`;
+                        return;
+                    }
+                    
+                    const isStaff = currentUser && (currentUser.role === "recruiter" || currentUser.role === "admin");
+
+                    candidates.slice(0, 5).forEach(cand => {
+                        const status = cand.status || "Applied";
+                        
+                        const controls = isStaff
+                            ? `
+                            <div style="display: flex; gap: 6px;">
+                                <span onclick="openStatusModal('${cand._id}', '${status}')" style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">${status}</span>
+                                <button onclick="openScheduleModal('${cand._id}')" style="background: #2563eb; color: white; border: none; padding: 3px 8px; border-radius: 4px; font-size: 0.7rem; cursor: pointer;">Schedule</button>
+                            </div>
+                            `
+                            : `<span style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">${status}</span>`;
+
+                        atsList.innerHTML += `
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                                <strong style="font-size: 0.85rem; color: #1e293b; cursor: pointer;" onclick="selectCandidateForInterview('${cand._id}')" title="Click to auto-load candidate into Interview Question Generator">${cand.name || 'Unknown'}</strong>
+                                ${controls}
+                            </div>
+                        `;
+                    });
+                })
+                .catch(err => console.error("ATS Pipeline loading error:", err));
+        }
+
+        window.openStatusModal = function(candId, currentStatus) {
+            const modal = document.getElementById("statusModal");
+            if (!modal) return;
+            document.getElementById("statusCandidateId").value = candId;
+            document.getElementById("statusSelect").value = currentStatus || "Applied";
+            document.getElementById("statusNotes").value = "";
+            modal.style.display = "flex";
+        };
+
+        window.selectCandidateForInterview = function(candId) {
+            const candSelect = document.getElementById("genCandidateSelect");
+            if (candSelect) {
+                candSelect.value = candId;
+                document.getElementById("btnGenerateQuestions")?.click();
+            }
+        };
+
+        document.getElementById("btnSaveStatus")?.addEventListener("click", () => {
+            const candId = document.getElementById("statusCandidateId").value;
+            const newStatus = document.getElementById("statusSelect").value;
+            const notes = document.getElementById("statusNotes").value;
+
+            fetch(`/api/candidates/${candId}/status`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: newStatus, notes: notes })
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message || "Candidate status successfully updated!");
+                document.getElementById("statusModal").style.display = "none";
+                loadAtsPipeline();
+                loadCandidatesData(dbTableBody, true);
+            })
+            .catch(err => {
+                alert("Failed to update candidate status.");
+            });
+        });
+
+        window.openScheduleModal = function(candId) {
+            document.getElementById("scheduleCandidateId").value = candId;
+            document.getElementById("scheduleModal").style.display = "flex";
+        };
+
+        document.getElementById("btnConfirmSchedule")?.addEventListener("click", () => {
+            const candId = document.getElementById("scheduleCandidateId").value;
+            const date = document.getElementById("scheduleDate").value;
+            const time = document.getElementById("scheduleTime").value;
+
+            if (!date || !time) {
+                alert("Please select both a date and time.");
+                return;
+            }
+
+            fetch(`/api/candidates/${candId}/schedule`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date: date, time: time })
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert("Interview successfully scheduled!");
+                document.getElementById("scheduleModal").style.display = "none";
+                loadAtsPipeline();
+                loadCandidatesData(dbTableBody, true);
+            })
+            .catch(err => {
+                alert("Failed to schedule interview.");
+            });
+        });
+
+        document.getElementById("btnAssistMe")?.addEventListener("click", () => {
+            const jobId = document.getElementById("assistJobSelect")?.value;
+            let candidateId = (currentUser && currentUser.role === "candidate")
+                ? (currentUser.id || (cachedCandidates[0] && cachedCandidates[0]._id) || "normal")
+                : (document.getElementById("assistCandidateSelect")?.value || "normal");
+            const chatHistory = document.getElementById("chatHistory");
+
+            if (!jobId) {
+                alert("Please select a Job Position first.");
+                return;
+            }
+
+            document.getElementById("aiSimulatorCard")?.scrollIntoView({ behavior: 'smooth' });
+
+            if (chatHistory) {
+                chatHistory.innerHTML = `<div style="background: #ffffff; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0; max-width: 85%; font-size: 0.9rem; color: #2563eb;">Initializing AI session...</div>`;
+            }
+
+            fetch('/api/interview/start-simulation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ job_id: jobId, candidate_id: candidateId })
+            })
+            .then(async res => {
+                const isJson = res.headers.get('content-type')?.includes('application/json');
+                const data = isJson ? await res.json() : null;
+                if (!res.ok) throw new Error((data && data.error) ? data.error : `Server returned error (${res.status}).`);
+                return data;
+            })
+            .then(data => {
+                if (chatHistory) {
+                    chatHistory.innerHTML = `<div style="background: #ffffff; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0; max-width: 85%; font-size: 0.9rem; line-height: 1.4;">${data.opening_message}</div>`;
+                    chatHistory.scrollTop = chatHistory.scrollHeight;
+                }
+            })
+            .catch(err => {
+                if (chatHistory) chatHistory.innerHTML = `<div style="color: red; font-size: 0.85rem;">Failed to start interview simulation: ${err.message}</div>`;
+            });
+        });
+    });
+    </script>
+</body>
+</html>

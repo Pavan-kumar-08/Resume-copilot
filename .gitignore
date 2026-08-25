@@ -1,0 +1,8 @@
+# Secrets and API Keys
+.env
+
+# Python caching & environments
+__pycache__/
+*.pyc
+venv/
+.venv/

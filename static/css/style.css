@@ -1,0 +1,396 @@
+:root {
+    --bg-primary: #f4f6f9;
+    --card-bg: #ffffff;
+    --text-main: #2c3e50;
+    --accent: #007bff;
+    --accent-hover: #0056b3;
+    --border-color: #e2e8f0;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    background-color: #1e293b;
+    color: #fff;
+    padding: 2rem 1.5rem;
+}
+
+.sidebar .logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 2rem;
+    color: var(--accent);
+}
+
+.sidebar nav a {
+    display: block;
+    color: #94a3b8;
+    text-decoration: none;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.sidebar nav a.active, .sidebar nav a:hover {
+    background-color: #334155;
+    color: #fff;
+}
+
+.main-content {
+    flex: 1;
+    padding: 2rem;
+}
+
+.grid-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+}
+
+.dropzone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 3rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    background: #f8fafc;
+    transition: 0.2s;
+}
+
+.dropzone:hover {
+    border-color: var(--accent);
+    background: #f0f7ff;
+}
+
+.btn-primary {
+    background-color: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.btn-primary:hover {
+    background-color: var(--accent-hover);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+th, td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+th {
+    background-color: #f8fafc;
+    font-weight: 600;
+}
+
+.skill-tag {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    margin-right: 0.3rem;
+}
+
+/* ==========================================================================
+   ADDED: Professional Job Openings & Form Elements Customizations
+   ========================================================================== */
+
+/* Subtitle under page headers */
+.view-subtitle {
+    color: #64748b;
+    font-size: 0.95rem;
+    margin-top: 4px;
+    margin-bottom: 1.5rem;
+}
+
+/* Layout container for our form workspace */
+.jobs-workspace {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+}
+
+/* Dedicated Form Card layout */
+.job-form-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 750px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+}
+
+/* Form Card Header layout */
+.job-form-card .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.job-form-card h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.required-indicator {
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+/* Responsive 2-Column Grid Layout */
+.professional-form .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+}
+
+/* Individual field container */
+.professional-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+/* Allows dates or textareas to span the full grid width */
+.professional-form .form-group.full-width {
+    grid-column: span 2;
+}
+
+.professional-form label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.professional-form .asterisk {
+    color: #ef4444;
+}
+
+/* Sleek Minimalist Input Elements */
+.professional-form input {
+    background-color: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 0.7rem 0.9rem;
+    transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.professional-form input:hover {
+    border-color: #cbd5e1;
+}
+
+.professional-form input:focus {
+    outline: none;
+    background-color: var(--card-bg);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15); /* Using dynamic alpha accent glow */
+}
+
+/* Clean Form Actions Layout */
+.form-actions {
+    margin-top: 1.75rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 1.25rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Styled Submit Button corresponding with variable color sets */
+.btn-submit-job {
+    background-color: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.btn-submit-job:hover {
+    background-color: var(--accent-hover);
+}
+
+.btn-submit-job:active {
+    transform: scale(0.98);
+}
+
+/* AJAX Form Status Response Messages styling */
+.status-message {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* ==========================================================================
+   ADDED: System Analytics Dashboard Layout & Card Tier Styles
+   ========================================================================== */
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 2rem;
+    align-items: start;
+    margin-top: 1.5rem;
+}
+
+/* Summary Box Metrics Styling */
+.summary-card-redesign {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 340px;
+}
+
+.metric-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.metric-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.05em;
+}
+
+.big-number {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.percentage {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #0056b3;
+}
+
+.card-divider {
+    width: 80%;
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+    margin: 1.5rem 0;
+}
+
+/* Distribution Tier Boxes Styling */
+.distribution-card-redesign h3 {
+    font-size: 1.2rem;
+    color: #0f172a;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+}
+
+.tier-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tier-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+}
+
+.tier-info h4 {
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+.tier-info p {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin: 0;
+}
+
+.badge-pill {
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+/* Tier Specific Color Profiles */
+.tier-top { background-color: #f0fdf4; border-color: #dcfce7; }
+.tier-top h4 { color: #15803d; }
+.badge-top { background-color: #14532d; }
+
+.tier-good { background-color: #fffbeb; border-color: #fef3c7; }
+.tier-good h4 { color: #b45309; }
+.badge-good { background-color: #78350f; }
+
+.tier-review { background-color: #fef2f2; border-color: #fee2e2; }
+.tier-review h4 { color: #b91c1c; }
+.badge-review { background-color: #7f1d1d; }
+
+/* Responsive adjustments for mobile and tablets */
+@media (max-width: 900px) {
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 680px) {
+    .professional-form .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .professional-form .form-group.full-width {
+        grid-column: span 1;
+    }
+}

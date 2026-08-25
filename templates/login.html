@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Registration - AI Recruitment Copilot</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .auth-card {
+            background: #ffffff;
+            padding: 2.2rem;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 440px;
+            box-sizing: border-box;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-header h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0 0 0.4rem 0;
+        }
+
+        .auth-header p {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        .role-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            gap: 4px;
+        }
+
+        .mode-tabs {
+            display: flex;
+            background: #e2e8f0;
+            padding: 3px;
+            border-radius: 6px;
+            margin-bottom: 1.2rem;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.55rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: transparent;
+            color: #64748b;
+        }
+
+        .tab-btn.active {
+            background: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+        }
+
+        .mode-tabs .tab-btn.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .form-group input {
+            padding: 0.7rem 0.85rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            outline: none;
+            background-color: #f8fafc;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .form-group input:focus {
+            border-color: #2563eb;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 0.4rem;
+        }
+
+        .btn-submit:hover {
+            background-color: #1d4ed8;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 0.8rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Recruitment Copilot</h1>
+            <p>Select your account type to proceed</p>
+        </div>
+
+        <!-- 3 Role Tabs -->
+        <div class="role-tabs">
+            <button type="button" id="tabCandidate" class="tab-btn active" onclick="switchRole('candidate')">👤 Candidate</button>
+            <button type="button" id="tabRecruiter" class="tab-btn" onclick="switchRole('recruiter')">💼 Recruiter</button>
+            <button type="button" id="tabAdmin" class="tab-btn" onclick="switchRole('admin')">🛡️ Admin</button>
+        </div>
+
+        <!-- Mode Toggle (Login vs Sign Up) -->
+        <div class="mode-tabs" id="modeContainer">
+            <button type="button" id="btnModeLogin" class="tab-btn active" onclick="switchMode('login')">Log In</button>
+            <button type="button" id="btnModeSignup" class="tab-btn" onclick="switchMode('signup')">Sign Up</button>
+        </div>
+
+        <!-- 1. CANDIDATE FORM -->
+        <form id="candidateForm" onsubmit="handleAuth(event, 'candidate')">
+            <div class="form-group signup-field" style="display: none;">
+                <label for="candName">Full Name</label>
+                <input type="text" id="candName" placeholder="e.g., Alex Morgan">
+            </div>
+            <div class="form-group">
+                <label for="candEmail">Email Address</label>
+                <input type="email" id="candEmail" required placeholder="alex@gmail.com">
+            </div>
+            <div class="form-group">
+                <label for="candPassword">Password</label>
+                <input type="password" id="candPassword" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn-submit" id="candSubmitBtn">Enter Candidate Portal</button>
+        </form>
+
+        <!-- 2. RECRUITER FORM -->
+        <form id="recruiterForm" style="display: none;" onsubmit="handleAuth(event, 'recruiter')">
+            <div class="form-group signup-field" style="display: none;">
+                <label for="recruiterName">Full Name</label>
+                <input type="text" id="recruiterName" placeholder="e.g., Sarah Connor">
+            </div>
+            <div class="form-group signup-field" style="display: none;">
+                <label for="recruiterCompany">Company Name</label>
+                <input type="text" id="recruiterCompany" placeholder="e.g., Acme Tech Corp">
+            </div>
+            <div class="form-group">
+                <label for="recruiterEmail">Work Email Address</label>
+                <input type="email" id="recruiterEmail" required placeholder="sarah@acmecorp.com">
+            </div>
+            <div class="form-group">
+                <label for="recruiterPassword">Password</label>
+                <input type="password" id="recruiterPassword" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn-submit" id="recruiterSubmitBtn">Access Recruiter Console</button>
+        </form>
+
+        <!-- 3. ADMIN FORM -->
+        <form id="adminForm" style="display: none;" onsubmit="handleAuth(event, 'admin')">
+            <div class="form-group">
+                <label for="adminUser">Admin Identifier</label>
+                <input type="text" id="adminUser" required placeholder="admin@recruitment.copilot">
+            </div>
+            <div class="form-group">
+                <label for="adminKey">Master Access Key</label>
+                <input type="password" id="adminKey" required placeholder="Enter administrative key...">
+            </div>
+            <button type="submit" class="btn-submit">Access Administrator Panel</button>
+        </form>
+
+        <div id="errorBox" class="error-msg"></div>
+    </div>
+
+    <script>
+        let currentRole = 'candidate';
+        let currentMode = 'login';
+
+        function switchRole(role) {
+            currentRole = role;
+            
+            // Tab active styling
+            document.getElementById('tabCandidate').classList.toggle('active', role === 'candidate');
+            document.getElementById('tabRecruiter').classList.toggle('active', role === 'recruiter');
+            document.getElementById('tabAdmin').classList.toggle('active', role === 'admin');
+
+            // Toggle form views
+            document.getElementById('candidateForm').style.display = role === 'candidate' ? 'block' : 'none';
+            document.getElementById('recruiterForm').style.display = role === 'recruiter' ? 'block' : 'none';
+            document.getElementById('adminForm').style.display = role === 'admin' ? 'block' : 'none';
+
+            // Hide Sign-Up toggle for Admin role
+            document.getElementById('modeContainer').style.display = role === 'admin' ? 'none' : 'flex';
+            document.getElementById('errorBox').innerText = '';
+
+            switchMode(currentMode);
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.getElementById('btnModeLogin').classList.toggle('active', mode === 'login');
+            document.getElementById('btnModeSignup').classList.toggle('active', mode === 'signup');
+
+            const isSignup = mode === 'signup';
+            
+            // Toggle extra sign-up fields
+            document.querySelectorAll('.signup-field').forEach(field => {
+                field.style.display = isSignup ? 'flex' : 'none';
+            });
+
+            // Update button text dynamically
+            document.getElementById('candSubmitBtn').innerText = isSignup ? 'Create Candidate Account' : 'Enter Candidate Portal';
+            document.getElementById('recruiterSubmitBtn').innerText = isSignup ? 'Register Recruiter Account' : 'Access Recruiter Console';
+        }
+
+        async function handleAuth(e, role) {
+            e.preventDefault();
+            const errBox = document.getElementById('errorBox');
+            errBox.innerText = '';
+
+            let payload = { role: role };
+
+            if (role === 'admin') {
+                payload.secret_key = document.getElementById('adminKey').value;
+                payload.admin_user = document.getElementById('adminUser').value;
+            } else if (role === 'candidate') {
+                payload.email = document.getElementById('candEmail').value.trim();
+                payload.password = document.getElementById('candPassword').value;
+                if (currentMode === 'signup') {
+                    payload.name = document.getElementById('candName').value.trim();
+                }
+            } else if (role === 'recruiter') {
+                payload.email = document.getElementById('recruiterEmail').value.trim();
+                payload.password = document.getElementById('recruiterPassword').value;
+                if (currentMode === 'signup') {
+                    payload.name = document.getElementById('recruiterName').value.trim();
+                    payload.company = document.getElementById('recruiterCompany').value.trim();
+                }
+            }
+
+            const targetEndpoint = (currentMode === 'signup' && role !== 'admin') 
+                ? '/api/auth/signup' 
+                : '/api/auth/login';
+
+            try {
+                const res = await fetch(targetEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Authentication process failed.');
+
+                window.location.href = '/dashboard';
+            } catch (err) {
+                errBox.innerText = err.message;
+            }
+        }
+    </script>
+</body>
+</html>
